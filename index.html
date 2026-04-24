@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Dynamics Report</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      background: #b8bec8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 16px 56px;
+      color: #111;
+    }
+
+    /* ── Export Button ─────────────────────────────── */
+    #export-btn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 1000;
+      background: #1a3a6b;
+      color: #fff;
+      border: none;
+      padding: 13px 24px;
+      font-size: 13px;
+      font-family: Arial, sans-serif;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(26, 58, 107, .45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+    }
+
+    #export-btn:hover {
+      background: #254f96;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(26, 58, 107, .5);
+    }
+
+    /* ── A4 Page ───────────────────────────────────── */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      box-shadow: 0 4px 40px rgba(0, 0, 0, .22), 0 1px 6px rgba(0, 0, 0, .10);
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Top bar ───────────────────────────────────── */
+    .top-bar {
+      background: #1a3a6b;
+      height: 7px;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ── Page footer ───────────────────────────────── */
+    .page-footer {
+      flex-shrink: 0;
+      border-top: 1px solid #e0e6f0;
+      padding: 9px 14mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-label {
+      font-size: 8pt;
+      color: #aaa;
+      font-family: Arial, sans-serif;
+    }
+
+    .pg-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1a3a6b;
+      color: #fff;
+      font-size: 9pt;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ══════════════════════════════════════
+       COVER PAGE
+       ══════════════════════════════════════ */
+    .cover-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 44px 18px;
+      gap: 14px;
+    }
+
+    /* University row */
+    .uni-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      align-self: stretch;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e0e6f0;
+      margin-bottom: 40px;
+      flex-shrink: 0;
+    }
+
+    .uni-logo-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid #c5d3ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20pt;
+      font-weight: 700;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      flex-shrink: 0;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .uni-logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+
+    .uni-name {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      line-height: 1.3;
+    }
+
+    .faculty-name {
+      font-size: 9pt;
+      color: #666;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    /* Hero: auto top/bottom margins center it in leftover space above the info blocks */
+    .cover-hero {
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: auto;
+    }
+
+    .cover-subject-tag {
+      display: inline-block;
+      background: #e8eef7;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .report-title {
+      font-size: 24pt;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .report-subtitle {
+      font-size: 9.5pt;
+      color: #666;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    /* Ornament */
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      flex-shrink: 0;
+      margin-top: 10px;
+      margin-bottom: auto;
+    }
+
+    .ornament-line {
+      flex: 1;
+      height: 1px;
+      background: #dde5f5;
+    }
+
+    .ornament-diamond {
+      width: 7px;
+      height: 7px;
+      background: #1a3a6b;
+      transform: rotate(45deg);
+      border-radius: 1px;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Supervised by row */
+    .supervised-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 400px;
+      background: #eef2fa;
+      border: 1px solid #dde5f5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .supervised-label {
+      font-weight: 700;
+      font-size: 8.5pt;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      min-width: 80px;
+    }
+
+    .supervised-val {
+      font-size: 10pt;
+      color: #333;
+    }
+
+    /* Meta card */
+    .cover-meta-card {
+      background: #f7f9fd;
+      border: 1px solid #dde5f5;
+      border-radius: 10px;
+      padding: 14px 18px;
+      width: 100%;
+      max-width: 400px;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #eaeff8;
+      gap: 10px;
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+
+    .meta-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .meta-label {
+      font-weight: 700;
+      font-size: 8.5pt;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      min-width: 72px;
+    }
+
+    .meta-val {
+      font-size: 10pt;
+      color: #333;
+    }
+
+    /* TOC */
+    .toc {
+      width: 100%;
+      max-width: 430px;
+      margin-top: 22px;
+      flex-shrink: 0;
+
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .toc-heading {
+      font-size: 8pt;
+      font-weight: 700;
+      font-family: Arial, sans-serif;
+      color: #1a3a6b;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toc-heading::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #1a3a6b;
+      opacity: .3;
+    }
+
+    .toc ol {
+      list-style: none;
+    }
+
+    .toc ol li {
+      display: flex;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px dotted #d0d9ea;
+      gap: 8px;
+    }
+
+    .toc-num {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      min-width: 18px;
+    }
+
+    .toc ol li a {
+      color: #222;
+      text-decoration: none;
+      font-size: 10.5pt;
+      flex: 1;
+    }
+
+    .toc ol li a:hover {
+      color: #1a3a6b;
+    }
+
+    .toc ol li .dots {
+      flex: 1;
+      border-bottom: 1px dotted #bbb;
+      margin: 0 6px;
+      min-width: 20px;
+    }
+
+    .toc ol li .pg {
+      color: #888;
+      font-size: 9pt;
+      font-family: Arial, sans-serif;
+      min-width: 14px;
+      text-align: right;
+    }
+
+    /* No bottom spacer needed — hero auto-margins handle vertical centering */
+
+    /* ══════════════════════════════════════
+       SECTION PAGES
+       ══════════════════════════════════════ */
+    .page-body {
+      flex: 1;
+      padding: 22px 14mm 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sec-title {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1a3a6b;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #1a3a6b;
+      flex-shrink: 0;
+    }
+
+    .sec-num-badge {
+      background: #1a3a6b;
+      color: #fff;
+      font-size: 9pt;
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Each image block grows equally to fill the page */
+    .img-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-top: 16px;
+      min-height: 0;
+      page-break-inside: avoid;
+    }
+
+    .img-block-inner {
+      flex: 1;
+      border: 1px solid #dde5f5;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .img-block.code-img .img-block-inner {
+      background: #f4f7fb;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Image fills the flex space, object-fit covers so no letterboxing */
+    .img-block img {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      object-fit: cover;
+      display: block;
+    }
+
+    .caption-bar {
+      background: #f7f9fd;
+      border-top: 1px solid #dde5f5;
+      padding: 6px 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-shrink: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .caption-label {
+      font-size: 7.5pt;
+      font-weight: 700;
+      font-family: Arial, sans-serif;
+      color: #1a3a6b;
+      white-space: nowrap;
+    }
+
+    .caption-text {
+      font-size: 8pt;
+      font-style: italic;
+      color: #666;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Print ─────────────────────────────────────── */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+
+      #export-btn {
+        display: none !important;
+      }
+
+      .a4-page {
+        box-shadow: none;
+        margin: 0;
+        page-break-after: always;
+      }
+
+      /* Force all backgrounds to print */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    @media screen and (max-width: 800px) {
+      .a4-page {
+        width: 100%;
+      }
+
+      .cover-body {
+        padding-left: 6mm;
+        padding-right: 6mm;
+      }
+
+      .page-body,
+      .page-footer {
+        padding-left: 6mm;
+        padding-right: 6mm;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <button id="export-btn" onclick="window.print()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 6 2 18 2 18 9" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="8" />
+    </svg>
+    Export to PDF
+  </button>
+
+
+  <!-- ═══════════════════════════════════════
+       PAGE 1 — Cover
+       ═══════════════════════════════════════ -->
+  <div class="a4-page">
+    <div class="top-bar"></div>
+
+    <div class="cover-body">
+
+      <!-- University identity -->
+      <div class="uni-row">
+        <div class="uni-logo-circle">
+          <img src="./images/college_icon.jpg" alt="College Icon"
+            onerror="this.style.display='none'; this.parentElement.textContent='B'" />
+        </div>
+        <div>
+          <div class="uni-name">Benisuef University</div>
+          <div class="faculty-name">Faculty of Engineering<br>2nd Electronics &amp; Communication Engineering</div>
+        </div>
+      </div>
+
+
+
+      <!-- Title hero -->
+      <div class="cover-hero">
+        <span class="cover-subject-tag">1st Order Control System report</span>
+        <h1 class="report-title">System Dynamics</h1>
+        <p class="report-subtitle">Response of First-Order Linear Systems: Impulse Response, Unit Step Response, and
+          Step Response with Error</p>
+      </div>
+
+      <!-- Ornament -->
+      <div class="ornament">
+        <div class="ornament-line"></div>
+        <div class="ornament-diamond"></div>
+        <div class="ornament-line"></div>
+      </div>
+
+      <!-- Supervised by -->
+      <div class="supervised-row">
+        <svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 16 16" fill="none" stroke="#1a3a6b"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2l2 4 4.5.6-3.2 3.1.8 4.5L8 12l-4.1 2.2.8-4.5L1.5 6.6 6 6z" />
+        </svg>
+        <span class="supervised-label">Supervised by</span>
+        <span class="supervised-val">Prof. Dr. Sami Ali Mostafa</span>
+      </div>
+
+      <!-- Student / Date -->
+      <div class="cover-meta-card">
+        <div class="meta-row">
+          <svg class="meta-icon" viewBox="0 0 16 16" fill="none" stroke="#1a3a6b" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="5" r="3" />
+            <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+          </svg>
+          <span class="meta-label">Prepared by</span>
+          <span class="meta-val">Mohamed Ahmed Abdelrazek Hamed</span>
+        </div>
+        <div class="meta-row">
+          <svg class="meta-icon" viewBox="0 0 16 16" fill="none" stroke="#1a3a6b" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="12" height="10" rx="1.5" />
+            <path d="M5 3V1M11 3V1M2 7h12" />
+          </svg>
+          <span class="meta-label">Date</span>
+          <span class="meta-val">15 April 2026</span>
+        </div>
+      </div>
+
+      <!-- Table of Contents -->
+      <div class="toc">
+        <div class="toc-heading">Contents</div>
+        <ol>
+          <li>
+            <span class="toc-num">1.</span>
+            <a href="#sec1">Step Response</a>
+            <span class="dots"></span><span class="pg">2</span>
+          </li>
+          <li>
+            <span class="toc-num">2.</span>
+            <a href="#sec2">Impulse Response</a>
+            <span class="dots"></span><span class="pg">3</span>
+          </li>
+          <li>
+            <span class="toc-num">3.</span>
+            <a href="#sec3">Step - Error</a>
+            <span class="dots"></span><span class="pg">4</span>
+          </li>
+        </ol>
+      </div>
+
+
+
+    </div>
+
+    <div class="page-footer">
+      <span class="footer-label">System Dynamics Report</span>
+      <div class="pg-badge">1</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       PAGE 2 — Step Response
+       ═══════════════════════════════════════ -->
+  <div class="a4-page" id="sec1">
+    <div class="top-bar"></div>
+
+    <div class="page-body">
+      <h2 class="sec-title">
+        <span class="sec-num-badge">1</span>
+        Step Response
+      </h2>
+
+      <div class="img-block code-img">
+        <div class="img-block-inner">
+          <img src="./images/first_order_step_code.png" alt="Step response code" />
+          <div class="caption-bar">
+            <span class="caption-label">Code 1</span>
+            <span class="caption-text">MATLAB simulation of the first-order step response.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="img-block">
+        <div class="img-block-inner">
+          <img src="./images/first_order_step_figure.png" alt="Step response figure" />
+          <div class="caption-bar">
+            <span class="caption-label">Figure 1</span>
+            <span class="caption-text">Output rises exponentially.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span class="footer-label">System Dynamics Report</span>
+      <div class="pg-badge">2</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       PAGE 3 — Impulse Response
+       ═══════════════════════════════════════ -->
+  <div class="a4-page" id="sec2">
+    <div class="top-bar"></div>
+
+    <div class="page-body">
+      <h2 class="sec-title">
+        <span class="sec-num-badge">2</span>
+        Impulse Response
+      </h2>
+
+      <div class="img-block code-img">
+        <div class="img-block-inner">
+          <img src="./images/first_order_impulse_code.png" alt="Impulse response code" />
+          <div class="caption-bar">
+            <span class="caption-label">Code 2</span>
+            <span class="caption-text">MATLAB simulation using the <code>impulse()</code> function.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="img-block">
+        <div class="img-block-inner">
+          <img src="./images/first_order_impulse_figure.png" alt="Impulse response figure" />
+          <div class="caption-bar">
+            <span class="caption-label">Figure 2</span>
+            <span class="caption-text">Output peaks at t = 0 then decays exponentially to zero.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span class="footer-label">System Dynamics Report</span>
+      <div class="pg-badge">3</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       PAGE 4 — Step - Error
+       ═══════════════════════════════════════ -->
+  <div class="a4-page" id="sec3">
+    <div class="top-bar"></div>
+
+    <div class="page-body">
+      <h2 class="sec-title">
+        <span class="sec-num-badge">3</span>
+        Step - Error
+      </h2>
+
+      <div class="img-block code-img">
+        <div class="img-block-inner">
+          <img src="./images/first_order_step_error_code.png" alt="Step error code" />
+          <div class="caption-bar">
+            <span class="caption-label">Code 3</span>
+            <span class="caption-text">Error signal <code>e(t) = 1 - y(t)</code> computed for the closed-loop
+              system.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="img-block">
+        <div class="img-block-inner">
+          <img src="./images/first_order_step_error_figure.png" alt="Step error figure" />
+          <div class="caption-bar">
+            <span class="caption-label">Figure 3</span>
+            <span class="caption-text">Error starts at 1 and decays to Zero.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span class="footer-label">System Dynamics Report</span>
+      <div class="pg-badge">4</div>
+    </div>
+  </div>
+
+</body>
+
+</html>
