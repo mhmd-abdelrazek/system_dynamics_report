@@ -398,7 +398,8 @@
        ══════════════════════════════════════ */
     .page-body {
       flex: 1;
-      padding: 22px 14mm 18px;
+      padding: 15px 14mm 15px;
+      /* Reduced vertical padding */
       display: flex;
       flex-direction: column;
     }
@@ -435,36 +436,40 @@
 
     /* Each image block grows equally to fill the page */
     .img-block {
-      flex: 1;
+      flex: none;
+      /* Changed from flex: 1 to wrap height */
       display: flex;
       flex-direction: column;
-      margin-top: 16px;
+      margin-top: 10px;
       min-height: 0;
       page-break-inside: avoid;
     }
 
     .img-block-inner {
-      flex: 1;
+      flex: none;
+      /* Changed from flex: 1 to wrap height */
       border: 1px solid #dde5f5;
       border-radius: 6px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       min-height: 0;
-    }
-
-    .img-block.code-img .img-block-inner {
-      background: #f4f7fb;
+      background: #F0F0F0;
+      /* Added background color for images */
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    /* Image fills the flex space, object-fit covers so no letterboxing */
+    .img-block.code-img .img-block-inner {
+      background: #F0F0F0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Image forced to full width of container */
     .img-block img {
-      flex: 1;
       width: 100%;
-      min-height: 0;
-      object-fit: cover;
+      height: auto;
       display: block;
     }
 
@@ -529,11 +534,68 @@
         padding-right: 6mm;
       }
 
-      .page-body,
-      .page-footer {
+      .page-footer,
+      .page-body {
         padding-left: 6mm;
         padding-right: 6mm;
       }
+    }
+
+    /* ── MATLAB Code Styling ───────────────────────── */
+    .matlab-code {
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 8pt;
+      /* Slightly smaller font */
+      line-height: 1.3;
+      /* Tighter line height */
+      background: #F0F0F0;
+      color: #000000;
+      padding: 8px 12px;
+      white-space: pre;
+      overflow-x: auto;
+      tab-size: 4;
+      flex: 1;
+      display: block;
+      border-left: 1px solid #e0e0e0;
+    }
+
+    .code-container {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .line-numbers {
+      background: #f0f0f0;
+      color: #999999;
+      padding: 8px 6px;
+      text-align: right;
+      user-select: text !important;
+      font-family: monospace;
+      font-size: 8pt;
+      line-height: 1.3;
+      border-right: 1px solid #e0e0e0;
+      min-width: 25px;
+    }
+
+    .mt-comment {
+      color: #228b22;
+    }
+
+    .mt-string {
+      color: #a020f0;
+    }
+
+    .mt-keyword {
+      color: #0000ff;
+    }
+
+    .mt-func {
+      color: #000000;
+    }
+
+    .mt-number {
+      color: #000000;
     }
   </style>
 </head>
@@ -575,10 +637,10 @@
 
       <!-- Title hero -->
       <div class="cover-hero">
-        <span class="cover-subject-tag">1st Order Control System report</span>
+        <span class="cover-subject-tag">1st &amp; 2nd Order Control System report</span>
         <h1 class="report-title">System Dynamics</h1>
-        <p class="report-subtitle">Response of First-Order Linear Systems: Impulse Response, Unit Step Response, and
-          Step Response with Error</p>
+        <p class="report-subtitle">Response of First and Second-Order Linear Systems: Impulse and Step Responses with
+          varying Damping Ratios</p>
       </div>
 
       <!-- Ornament -->
@@ -616,7 +678,7 @@
             <path d="M5 3V1M11 3V1M2 7h12" />
           </svg>
           <span class="meta-label">Date</span>
-          <span class="meta-val">15 April 2026</span>
+          <span class="meta-val">27 April 2026</span>
         </div>
       </div>
 
@@ -626,18 +688,28 @@
         <ol>
           <li>
             <span class="toc-num">1.</span>
-            <a href="#sec1">Step Response</a>
+            <a href="#sec1">1st Order: Step Response</a>
             <span class="dots"></span><span class="pg">2</span>
           </li>
           <li>
             <span class="toc-num">2.</span>
-            <a href="#sec2">Impulse Response</a>
+            <a href="#sec2">1st Order: Impulse Response</a>
             <span class="dots"></span><span class="pg">3</span>
           </li>
           <li>
             <span class="toc-num">3.</span>
-            <a href="#sec3">Step - Error</a>
+            <a href="#sec3">1st Order: Step - Error</a>
             <span class="dots"></span><span class="pg">4</span>
+          </li>
+          <li>
+            <span class="toc-num">4.</span>
+            <a href="#sec4">2nd Order: Step Response</a>
+            <span class="dots"></span><span class="pg">5</span>
+          </li>
+          <li>
+            <span class="toc-num">5.</span>
+            <a href="#sec5">2nd Order: Impulse Response</a>
+            <span class="dots"></span><span class="pg">6</span>
           </li>
         </ol>
       </div>
@@ -662,7 +734,7 @@
     <div class="page-body">
       <h2 class="sec-title">
         <span class="sec-num-badge">1</span>
-        Step Response
+        1st Order: Step Response
       </h2>
 
       <div class="img-block code-img">
@@ -702,7 +774,7 @@
     <div class="page-body">
       <h2 class="sec-title">
         <span class="sec-num-badge">2</span>
-        Impulse Response
+        1st Order: Impulse Response
       </h2>
 
       <div class="img-block code-img">
@@ -742,7 +814,7 @@
     <div class="page-body">
       <h2 class="sec-title">
         <span class="sec-num-badge">3</span>
-        Step - Error
+        1st Order: Step - Error
       </h2>
 
       <div class="img-block code-img">
@@ -770,6 +842,88 @@
     <div class="page-footer">
       <span class="footer-label">System Dynamics Report</span>
       <div class="pg-badge">4</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PAGE 5 — 2nd Order Step Response
+       ═══════════════════════════════════════ -->
+  <div class="a4-page" id="sec4">
+    <div class="top-bar"></div>
+
+    <div class="page-body">
+      <h2 class="sec-title">
+        <span class="sec-num-badge">4</span>
+        2nd Order: Step Response
+      </h2>
+
+      <div class="img-block code-img">
+        <div class="img-block-inner">
+          <img src="./images/step_response_2nd_order_code.png" alt="2nd Order Step response code" />
+          <div class="caption-bar">
+            <span class="caption-label">Code 4</span>
+            <span class="caption-text">MATLAB script for simulating second-order system step response with varying R
+              (damping).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="img-block">
+        <div class="img-block-inner">
+          <img src="./images/step_response_2nd_order_figure.png" alt="2nd Order Step response figure" />
+          <div class="caption-bar">
+            <span class="caption-label">Figure 4</span>
+            <span class="caption-text">Comparison of underdamped, critically damped, and overdamped responses.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span class="footer-label">System Dynamics Report</span>
+      <div class="pg-badge">5</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       PAGE 6 — 2nd Order Impulse Response
+       ═══════════════════════════════════════ -->
+  <div class="a4-page" id="sec5">
+    <div class="top-bar"></div>
+
+    <div class="page-body">
+      <h2 class="sec-title">
+        <span class="sec-num-badge">5</span>
+        2nd Order: Impulse Response
+      </h2>
+
+      <div class="img-block code-img">
+        <div class="img-block-inner">
+          <img src="./images/impulse_response_2nd_order_code.png" alt="2nd Order Impulse response code" />
+          <div class="caption-bar">
+            <span class="caption-label">Code 5</span>
+            <span class="caption-text">MATLAB simulation of the impulse response for second-order RLC/Mechanical
+              equivalents.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="img-block">
+        <div class="img-block-inner">
+          <img src="./images/impulse_response_2nd_order_figure.png" alt="2nd Order Impulse response figure" />
+          <div class="caption-bar">
+            <span class="caption-label">Figure 5</span>
+            <span class="caption-text">Impulse response shows oscillations for underdamped systems and slow decay for
+              overdamped.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span class="footer-label">System Dynamics Report</span>
+      <div class="pg-badge">6</div>
     </div>
   </div>
 
